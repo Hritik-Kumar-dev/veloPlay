@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Speed Controller</title>
+  <title>veloPlay</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -23,8 +23,15 @@
       padding: 13px 16px 11px;
       border-bottom: 1px solid #1e1e1e;
     }
-    .header-left { display: flex; align-items: center; gap: 8px; }
-    .header-title { font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: #fff; }
+    .header-left { display: flex; align-items: center; gap: 9px; }
+    .header-logo  { width: 26px; height: 26px; display: block; flex-shrink: 0; }
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+    .header-title span { color: #7c6af7; }
 
     /* ── Speed display ───────────────────────────────────── */
     .speed-display {
@@ -242,11 +249,8 @@
   <!-- Header -->
   <div class="header">
     <div class="header-left">
-      <svg width="17" height="17" viewBox="0 0 18 18" fill="none">
-        <circle cx="9" cy="9" r="8.5" stroke="#7c6af7"/>
-        <path d="M7 5.5l6 3.5-6 3.5V5.5z" fill="#7c6af7"/>
-      </svg>
-      <span class="header-title">Speed Controller</span>
+      <img src="logo.svg" class="header-logo" alt="veloPlay logo" />
+      <span class="header-title">velo<span>Play</span></span>
     </div>
   </div>
 

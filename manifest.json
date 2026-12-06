@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Speed Controller",
-  "version": "2.0.0",
-  "description": "Draggable speed slider with Smart Clarity audio engine: pitch preservation, adaptive DSP, and WSOLA time-stretching.",
+  "name": "veloPlay",
+  "version": "2.1.0",
+  "description": "veloPlay — video speed controller with Smart Clarity audio engine. Draggable slider, pitch preservation, adaptive DSP.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "action": {
@@ -23,7 +23,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["audio-worklet.js"],
+      "resources": ["audio-worklet.js", "logo.svg"],
       "matches": ["<all_urls>"]
     }
   ],

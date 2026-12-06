@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Background pill/badge shape -->
+  <rect width="200" height="200" rx="44" fill="#0f0f0f"/>
+
+  <!-- Speedometer arc (top half circle, thick) -->
+  <path
+    d="M 38 118 A 62 62 0 0 1 162 118"
+    stroke="#2a2a2a"
+    stroke-width="14"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <!-- Filled arc showing ~70% speed -->
+  <path
+    d="M 38 118 A 62 62 0 0 1 148 72"
+    stroke="url(#arcGrad)"
+    stroke-width="14"
+    stroke-linecap="round"
+    fill="none"
+  />
+
+  <!-- Needle -->
+  <line
+    x1="100" y1="118"
+    x2="148" y2="72"
+    stroke="#ffffff"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <!-- Needle pivot dot -->
+  <circle cx="100" cy="118" r="6" fill="#7c6af7"/>
+
+  <!-- Speed tick marks -->
+  <line x1="38"  y1="118" x2="44"  y2="118" stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="100" y1="56"  x2="100" y2="62"  stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="162" y1="118" x2="156" y2="118" stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 45° tick left -->
+  <line x1="55"  y1="73"  x2="59"  y2="77"  stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 45° tick right -->
+  <line x1="145" y1="73"  x2="141" y2="77"  stroke="#444" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- "V" forward-slash accent under arc -->
+  <path
+    d="M 72 138 L 100 152 L 128 138"
+    stroke="#7c6af7"
+    stroke-width="3.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+    opacity="0.55"
+  />
+
+  <!-- Wordmark: veloPlay -->
+  <text
+    x="100"
+    y="183"
+    text-anchor="middle"
+    font-family="'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="22"
+    font-weight="700"
+    letter-spacing="0.5"
+    fill="#ffffff"
+  >velo<tspan fill="#7c6af7">Play</tspan></text>
+
+  <defs>
+    <linearGradient id="arcGrad" x1="38" y1="118" x2="148" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#5b4de0"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+</svg>
