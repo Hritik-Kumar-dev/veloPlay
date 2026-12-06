@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Controller</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 300px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+      user-select: none;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px 11px;
+      border-bottom: 1px solid #1e1e1e;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-title { font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: #fff; }
+
+    /* ── Speed display ───────────────────────────────────── */
+    .speed-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 2px;
+      gap: 2px;
+    }
+    .speed-value {
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+      letter-spacing: -1.5px;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s;
+    }
+    .speed-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* speed tier badge */
+    .tier-badge {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #1e1e1e;
+      color: #666;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tier-badge.tier-low    { background: #1a2a1a; color: #5c9e5c; }
+    .tier-badge.tier-mid    { background: #1e221a; color: #8aad50; }
+    .tier-badge.tier-high   { background: #242018; color: #c4a84a; }
+    .tier-badge.tier-vhigh  { background: #261e14; color: #d4834a; }
+    .tier-badge.tier-xhigh  { background: #261414; color: #d45050; }
+    .tier-badge.tier-extreme{ background: #200c0c; color: #e03030; }
+
+    /* ── Slider ──────────────────────────────────────────── */
+    .slider-wrap { padding: 14px 20px 8px; }
+    .slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(
+        to right,
+        #7c6af7 0%,
+        #7c6af7 var(--pct, 50%),
+        #252525 var(--pct, 50%),
+        #252525 100%
+      );
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.5);
+      cursor: grab;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .slider:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.15);
+      box-shadow: 0 2px 10px rgba(124,106,247,0.6);
+    }
+    .slider::-moz-range-thumb {
+      width: 18px; height: 18px;
+      border: none; border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.5);
+      cursor: grab;
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 20px 0;
+    }
+    .range-labels span { font-size: 10px; color: #444; }
+
+    /* ── Preset buttons ──────────────────────────────────── */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      padding: 12px 16px 4px;
+    }
+    .preset-btn {
+      background: #181818;
+      border: 1px solid #252525;
+      border-radius: 6px;
+      color: #aaa;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 5px 0;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s, border-color 0.1s;
+    }
+    .preset-btn:hover { background: #222; color: #fff; }
+    .preset-btn.active { background: #7c6af7; border-color: #7c6af7; color: #fff; }
+
+    /* ── Divider ─────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: #1e1e1e;
+      margin: 12px 16px 0;
+    }
+
+    /* ── Audio mode section ──────────────────────────────── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #444;
+      padding: 10px 16px 6px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 0 16px 4px;
+    }
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      background: #181818;
+      border: 1px solid #252525;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .mode-btn:hover { background: #202020; }
+    .mode-btn.active {
+      background: #1a1730;
+      border-color: #7c6af7;
+    }
+    .mode-btn-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mode-btn.active .mode-btn-name { color: #c0b8ff; }
+    .mode-btn-desc {
+      font-size: 9.5px;
+      color: #555;
+      line-height: 1.4;
+    }
+    .mode-btn.active .mode-btn-desc { color: #7a6de0; }
+
+    /* dot indicator */
+    .mode-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #333;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .mode-btn.active .mode-dot { background: #7c6af7; }
+
+    /* ── Smart Clarity label chip ────────────────────────── */
+    .recommended-chip {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: #7c6af7;
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 4px;
+      vertical-align: middle;
+    }
+
+    /* ── Bottom row: reset + pitch toggle ───────────────── */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 16px 14px;
+    }
+    .bottom-btn {
+      background: transparent;
+      border: 1px solid #222;
+      border-radius: 6px;
+      color: #555;
+      font-size: 10.5px;
+      padding: 6px 0;
+      cursor: pointer;
+      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      text-align: center;
+    }
+    .bottom-btn:hover { color: #bbb; border-color: #3a3a3a; }
+    .bottom-btn.pitch-on {
+      background: #1a1730;
+      border-color: #7c6af7;
+      color: #c0b8ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <svg width="17" height="17" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="8.5" stroke="#7c6af7"/>
+        <path d="M7 5.5l6 3.5-6 3.5V5.5z" fill="#7c6af7"/>
+      </svg>
+      <span class="header-title">Speed Controller</span>
+    </div>
+  </div>
+
+  <!-- Speed display -->
+  <div class="speed-display">
+    <span class="speed-value" id="speedValue">1.00</span>
+    <span class="speed-label">playback speed</span>
+    <span class="tier-badge" id="tierBadge">Normal</span>
+  </div>
+
+  <!-- Slider -->
+  <div class="slider-wrap">
+    <input type="range" class="slider" id="speedSlider"
+      min="0.07" max="5" step="0.01" value="1" />
+  </div>
+  <div class="range-labels">
+    <span>0.07×</span>
+    <span>5×</span>
+  </div>
+
+  <!-- Presets -->
+  <div class="presets">
+    <button class="preset-btn" data-speed="0.5">0.5×</button>
+    <button class="preset-btn" data-speed="0.75">0.75×</button>
+    <button class="preset-btn active" data-speed="1">1×</button>
+    <button class="preset-btn" data-speed="1.5">1.5×</button>
+    <button class="preset-btn" data-speed="2">2×</button>
+    <button class="preset-btn" data-speed="3">3×</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Audio mode -->
+  <div class="section-label">Audio Processing</div>
+
+  <div class="mode-grid">
+    <button class="mode-btn active" data-mode="smart">
+      <span class="mode-btn-name">
+        <span class="mode-dot"></span>
+        Smart Clarity
+        <span class="recommended-chip">REC</span>
+      </span>
+      <span class="mode-btn-desc">Adaptive DSP + pitch&nbsp;preservation</span>
+    </button>
+
+    <button class="mode-btn" data-mode="voice">
+      <span class="mode-btn-name">
+        <span class="mode-dot"></span>
+        Voice Focus
+      </span>
+      <span class="mode-btn-desc">Enhanced speech clarity</span>
+    </button>
+
+    <button class="mode-btn" data-mode="standard">
+      <span class="mode-btn-name">
+        <span class="mode-dot"></span>
+        Standard
+      </span>
+      <span class="mode-btn-desc">Native pitch preservation only</span>
+    </button>
+
+    <button class="mode-btn" data-mode="original">
+      <span class="mode-btn-name">
+        <span class="mode-dot"></span>
+        Original
+      </span>
+      <span class="mode-btn-desc">No processing, raw speed</span>
+    </button>
+  </div>
+
+  <!-- Bottom row -->
+  <div class="bottom-row">
+    <button class="bottom-btn" id="resetBtn">Reset to 1×</button>
+    <button class="bottom-btn pitch-on" id="pitchBtn">Pitch lock: on</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
