@@ -1,10 +1,36 @@
 /**
- * audio-worklet.js  –  AudioWorkletProcessor
+ * audio-worklet.js  –  AudioWorkletProcessor (CURRENTLY NOT LOADED)
  *
- * Runs entirely inside the AudioWorklet thread (off the main thread).
- * Implements a lightweight WSOLA (Waveform Similarity Overlap-Add) tempo
- * shifter so the extension can apply independent time-stretching without
- * changing pitch.
+ * STATUS: This file exists but is NOT loaded or used by audio-engine.js.
+ *
+ * WHY IT WAS DISABLED
+ * ───────────────────
+ * Running this WSOLA processor on MediaElementSource audio causes the
+ * "Talking Tom" robotic effect because:
+ *
+ *   1. video.playbackRate = N causes the browser's media decoder to output
+ *      audio that is already pitch-corrected (preservesPitch = true).
+ *   2. Feeding already-pitch-corrected audio into a second time-stretcher
+ *      produces cascaded phase-vocoder artefacts — exactly the chipmunk/
+ *      robotic voice described by users.
+ *
+ * A correct WSOLA implementation requires a fully decoded PCM pipeline that
+ * is independent of the browser's native playback clock (i.e. the audio
+ * is decoded separately, stretched, then scheduled against the video clock).
+ * That architecture is not available through the Web Audio MediaElementSource
+ * API for cross-origin or DRM-protected content.
+ *
+ * Re-enabling this processor would require:
+ *   • Decoding audio independently (e.g. via AudioContext.decodeAudioData
+ *     on a fetched ArrayBuffer — only possible for same-origin media)
+ *   • Scheduling stretched audio against the video element's currentTime
+ *   • Handling seeking, buffering, and source changes
+ *
+ * Until that is implemented and tested, the extension uses native
+ * preservesPitch as the sole time-stretching mechanism.
+ *
+ * Original WSOLA implementation preserved below for future reference.
+ * ─────────────────────────────────────────────────────────────────────
  *
  * The processor receives a "tempo" parameter (playback-speed multiplier).
  * At tempo = 1 it passes audio through unchanged.  At tempo = 2 it outputs
