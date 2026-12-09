@@ -134,6 +134,40 @@
     }
     .range-labels span { font-size: 10px; color: #444; }
 
+    /* ── Speed shortcut buttons ─────────────────────────── */
+    .speed-shortcuts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 16px 2px;
+    }
+    .shortcut-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #181818;
+      border: 1px solid #252525;
+      border-radius: 8px;
+      color: #aaa;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 18px;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s, border-color 0.1s;
+      flex: 1;
+      justify-content: center;
+    }
+    .shortcut-btn:hover { background: #222; color: #fff; border-color: #3a3a3a; }
+    .shortcut-btn:active { background: #2a2a2a; transform: scale(0.97); }
+    .shortcut-btn.down:hover { color: #f07070; border-color: #5a2a2a; }
+    .shortcut-btn.up:hover   { color: #7cf07c; border-color: #2a5a2a; }
+    .shortcut-step {
+      font-size: 9.5px;
+      font-weight: 400;
+      color: #555;
+    }
+
     /* ── Preset buttons ──────────────────────────────────── */
     .presets {
       display: grid;
@@ -299,6 +333,16 @@
   <div class="range-labels">
     <span>0.07×</span>
     <span>5×</span>
+  </div>
+
+  <!-- Speed shortcut buttons -->
+  <div class="speed-shortcuts">
+    <button class="shortcut-btn down" id="speedDownBtn">
+      &#8722;0.1× <span class="shortcut-step">slower</span>
+    </button>
+    <button class="shortcut-btn up" id="speedUpBtn">
+      &#43;0.1× <span class="shortcut-step">faster</span>
+    </button>
   </div>
 
   <!-- Presets -->

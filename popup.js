@@ -6,6 +6,8 @@ const valueLabel  = document.getElementById("speedValue");
 const tierBadge   = document.getElementById("tierBadge");
 const resetBtn    = document.getElementById("resetBtn");
 const pitchBtn    = document.getElementById("pitchBtn");
+const speedDownBtn = document.getElementById("speedDownBtn");
+const speedUpBtn   = document.getElementById("speedUpBtn");
 const presetBtns  = document.querySelectorAll(".preset-btn");
 const modeBtns    = document.querySelectorAll(".mode-btn");
 
@@ -149,6 +151,17 @@ resetBtn.addEventListener("click", () => {
   slider.value = 1;
   applySpeed(1);
 });
+
+// ── Speed shortcut buttons ─────────────────────────────────────────────────
+
+function stepSpeed(delta) {
+  const next = Math.min(SLIDER_MAX, Math.max(SLIDER_MIN, parseFloat(slider.value) + delta));
+  slider.value = next;
+  applySpeed(next);
+}
+
+speedDownBtn.addEventListener("click", () => stepSpeed(-0.1));
+speedUpBtn.addEventListener("click",   () => stepSpeed(+0.1));
 
 let _pitchOn = true;
 pitchBtn.addEventListener("click", () => {
