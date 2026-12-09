@@ -46,8 +46,9 @@ chrome.commands.onCommand.addListener((command) => {
         args: [next],
       }).catch(() => {});
 
-      // Also message the content script so the full audio engine updates
+      // Also message the content script so the full audio engine updates + shows toast
       chrome.tabs.sendMessage(tabId, { type: "SET_SPEED", speed: next }).catch(() => {});
+      chrome.tabs.sendMessage(tabId, { type: "SHOW_TOAST", speed: next }).catch(() => {});
     });
   });
 });

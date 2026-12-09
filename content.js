@@ -66,9 +66,63 @@
     applyToAll();
   });
 
+  // ── Speed toast ────────────────────────────────────────────────────────────
+  let _toastEl    = null;
+  let _toastTimer = null;
+
+  function showSpeedToast(speed) {
+    // Only show in the top frame to avoid duplicate toasts from sub-frames
+    if (window !== window.top) return;
+
+    if (!_toastEl) {
+      _toastEl = document.createElement("div");
+      _toastEl.id = "__velo_toast__";
+      Object.assign(_toastEl.style, {
+        position:        "fixed",
+        top:             "5%",
+        left:            "50%",
+        transform:       "translateX(-50%)",
+        zIndex:          "2147483647",
+        background:      "rgba(0,0,0,0.72)",
+        color:           "#fff",
+        fontFamily:      "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        fontSize:        "22px",
+        fontWeight:      "700",
+        letterSpacing:   "-0.5px",
+        padding:         "10px 22px",
+        borderRadius:    "12px",
+        pointerEvents:   "none",
+        backdropFilter:  "blur(6px)",
+        WebkitBackdropFilter: "blur(6px)",
+        border:          "1px solid rgba(255,255,255,0.1)",
+        transition:      "opacity 400ms ease",
+        opacity:         "0",
+        whiteSpace:      "nowrap",
+      });
+      document.documentElement.appendChild(_toastEl);
+    }
+
+    _toastEl.textContent = `${speed.toFixed(2)}×`;
+    _toastEl.style.transition = "none";
+    _toastEl.style.opacity    = "1";
+
+    // Force reflow so the fade-out transition fires after opacity snaps to 1
+    void _toastEl.offsetWidth;
+
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => {
+      _toastEl.style.transition = "opacity 500ms ease";
+      _toastEl.style.opacity    = "0";
+    }, 600);
+  }
+
   // ── Message handler ─────────────────────────────────────────────────────────
   chrome.runtime.onMessage.addListener((msg) => {
     if (!msg) return;
+
+    if (msg.type === "SHOW_TOAST" && typeof msg.speed === "number") {
+      showSpeedToast(msg.speed);
+    }
 
     if (msg.type === "SET_SPEED" && typeof msg.speed === "number") {
       currentSpeed = clamp(msg.speed, MIN_SPEED, MAX_SPEED);
