@@ -7,7 +7,7 @@
   "host_permissions": ["<all_urls>"],
   "commands": {
     "speed-up": {
-      "suggested_key": { "default": "Ctrl+Shift+Up", "mac": "MacCtrl+Shift+Up" },
+      "suggested_key": { "default": "Ctrl+Shift+Right", "mac": "MacCtrl+Shift+Right" },
       "description": "Speed up playback by 0.1×"
     },
     "speed-down": {
