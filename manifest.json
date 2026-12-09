@@ -7,11 +7,11 @@
   "host_permissions": ["<all_urls>"],
   "commands": {
     "speed-up": {
-      "suggested_key": { "default": "Ctrl+Alt+U", "mac": "MacCtrl+Alt+U" },
+      "suggested_key": { "default": "Ctrl+Shift+U", "mac": "MacCtrl+Shift+U" },
       "description": "Speed up playback by 0.1×"
     },
     "speed-down": {
-      "suggested_key": { "default": "Ctrl+Alt+O", "mac": "MacCtrl+Alt+O" },
+      "suggested_key": { "default": "Ctrl+Shift+D", "mac": "MacCtrl+Shift+D" },
       "description": "Speed down playback by 0.1×"
     }
   },
