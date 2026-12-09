@@ -4,16 +4,16 @@
  * background.js — service worker for veloPlay.
  *
  * Listens for keyboard commands registered in manifest.json:
- *   Ctrl+Alt+U  →  speed up   (+0.1×)
- *   Ctrl+Alt+O  →  speed down (−0.1×)
+ *   Ctrl+Shift+Up   →  speed up   (+0.1×)
+ *   Ctrl+Shift+Down →  speed down (−0.1×)
  *
  * Reads the current speed from storage, clamps it, saves it back,
- * then broadcasts SET_SPEED to every frame of the active tab.
+ * then broadcasts SET_SPEED + SHOW_TOAST to every frame of the active tab.
  */
 
-const MIN_SPEED  = 0.07;
-const MAX_SPEED  = 5;
-const STEP       = 0.1;
+const MIN_SPEED = 0.07;
+const MAX_SPEED = 5;
+const STEP      = 0.1;
 
 function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
 
@@ -32,7 +32,8 @@ chrome.commands.onCommand.addListener((command) => {
       if (!tabs[0]) return;
       const tabId = tabs[0].id;
 
-      // Inject directly into all frames (works even if content script is busy)
+      // 1. Directly set playbackRate on every frame via executeScript (handles
+      //    cross-origin iframes where sendMessage cannot reach).
       chrome.scripting.executeScript({
         target: { tabId, allFrames: true },
         func: (speed) => {
@@ -46,8 +47,20 @@ chrome.commands.onCommand.addListener((command) => {
         args: [next],
       }).catch(() => {});
 
-      // Also message the content script so the full audio engine updates + shows toast
-      chrome.tabs.sendMessage(tabId, { type: "SET_SPEED", speed: next }).catch(() => {});
+      // 2. Inject the toast + audio-engine update into every frame by running
+      //    a script that posts a message the in-page content script listens to.
+      //    This avoids cross-origin sendMessage failures entirely.
+      chrome.scripting.executeScript({
+        target: { tabId, allFrames: true },
+        func: (speed) => {
+          // Dispatch a custom event that content.js catches
+          window.dispatchEvent(new CustomEvent("__velo_speed__", { detail: { speed } }));
+        },
+        args: [next],
+      }).catch(() => {});
+
+      // 3. Also try sendMessage for the main frame (works on same-origin pages)
+      chrome.tabs.sendMessage(tabId, { type: "SET_SPEED",  speed: next }).catch(() => {});
       chrome.tabs.sendMessage(tabId, { type: "SHOW_TOAST", speed: next }).catch(() => {});
     });
   });

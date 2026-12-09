@@ -116,6 +116,23 @@
     }, 600);
   }
 
+  // ── Custom event from background (cross-origin frame fallback) ────────────
+  window.addEventListener("__velo_speed__", (e) => {
+    const speed = e.detail && e.detail.speed;
+    if (typeof speed !== "number") return;
+    currentSpeed = clamp(speed, MIN_SPEED, MAX_SPEED);
+    knownMedia.forEach((el) => {
+      if (!el.isConnected) { knownMedia.delete(el); return; }
+      applyNative(el);
+      const engine = window.AudioEngineModule.getEngine(el);
+      if (engine) engine.setSpeed(currentSpeed, currentPreservePitch);
+    });
+    document.querySelectorAll("video, audio").forEach((el) => {
+      if (!knownMedia.has(el)) attachAndApply(el);
+    });
+    showSpeedToast(speed);
+  });
+
   // ── Message handler ─────────────────────────────────────────────────────────
   chrome.runtime.onMessage.addListener((msg) => {
     if (!msg) return;
