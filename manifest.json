@@ -3,7 +3,7 @@
   "name": "veloPlay",
   "version": "2.2.0",
   "description": "veloPlay — video speed controller with Smart Clarity audio engine. Draggable slider, pitch preservation, adaptive DSP.",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": ["activeTab", "scripting", "storage", "tabs"],
   "host_permissions": ["<all_urls>"],
   "commands": {
     "speed-up": {
